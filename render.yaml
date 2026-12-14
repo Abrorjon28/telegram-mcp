@@ -1,0 +1,30 @@
+# Render Blueprint for chigwell/telegram-mcp as a Claude custom connector.
+# Put this file and render_start.py in the root of your fork.
+services:
+  - type: web
+    name: telegram-mcp
+    runtime: python
+    plan: free
+    region: frankfurt            # closest Render region to Uzbekistan
+    buildCommand: pip install -r requirements.txt
+    startCommand: python render_start.py
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Asked for once when you create the Blueprint. Keep them secret.
+      - key: TELEGRAM_API_ID
+        sync: false
+      - key: TELEGRAM_API_HASH
+        sync: false
+      - key: TELEGRAM_SESSION_STRING
+        sync: false
+      - key: MCP_SECRET_PATH       # 32+ random letters/digits/-/_ ; part of your connector URL
+        sync: false
+      # Safety: Claude can read everything, but the only write tools are
+      # send_message and reply_to_message. No deleting, editing, leaving chats
+      # or changing account settings.
+      - key: TELEGRAM_EXPOSED_TOOLS
+        value: read-only+send_message,reply_to_message
+      # How this login shows in Telegram > Settings > Devices.
+      - key: TELEGRAM_DEVICE_MODEL
+        value: Claude connector (Render)
